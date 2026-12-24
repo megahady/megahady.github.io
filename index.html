@@ -148,9 +148,14 @@ footer p{font-size:17px}
 .collection-card{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);color:var(--cream);text-decoration:none;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
 .collection-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .collection-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.collection-media{aspect-ratio:16/10;overflow:hidden;background:#1d3a36}
-.collection-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
-.collection-card:hover .collection-media img{transform:scale(1.04)}
+.collection-media{position:relative;aspect-ratio:16/10;background:#1d3a36;overflow:hidden}
+.collection-media img{position:absolute;inset:7% 9%;width:82%;height:86%;object-fit:cover;display:block;border:6px solid #f3ead8;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:transform .45s ease;background:#f3ead8}
+.collection-media img.pile-1{transform:rotate(-4deg) translate(-3%,2%)}
+.collection-media img.pile-2{transform:rotate(3.5deg) translate(3.5%,1%)}
+.collection-media img.pile-3{transform:rotate(-1deg)}
+.collection-card:hover .collection-media img.pile-1{transform:rotate(-8deg) translate(-9%,3%)}
+.collection-card:hover .collection-media img.pile-2{transform:rotate(7deg) translate(9%,2%)}
+.collection-card:hover .collection-media img.pile-3{transform:rotate(0deg) translateY(-2%) scale(1.02)}
 .collection-content{padding:18px 22px 20px}
 .collection-content h3{font-size:28px;line-height:1.25;color:var(--cream);font-family:'Playfair Display',Georgia,serif;font-weight:600}
 .collection-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px}
@@ -694,15 +699,17 @@ function renderCollections() {
     card.setAttribute("aria-label", "Explore " + name + ", " + photoCountLabel(group.images.length));
     card.addEventListener("click", () => { focusGroupHeading = true; });
     const media = make("div", "collection-media");
-    if (group.images.length) {
-      const cover = make("img");
-      cover.src = group.images[0].src;
-      cover.alt = "";
-      cover.setAttribute("aria-hidden", "true");
-      cover.loading = "lazy";
-      cover.decoding = "async";
-      media.appendChild(cover);
-    }
+    // Stacked pile: up to 3 photos from the collection, cover on top.
+    const pile = group.images.slice(0, 3);
+    pile.slice().reverse().forEach((image, i) => {
+      const img = make("img", "pile-" + (pile.length - i));
+      img.src = image.src;
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.loading = "lazy";
+      img.decoding = "async";
+      media.appendChild(img);
+    });
     card.appendChild(media);
     const content = make("div", "collection-content");
     content.appendChild(make("h3", "", name));
