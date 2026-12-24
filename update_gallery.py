@@ -7,7 +7,7 @@ Cross-platform script (macOS / Linux / Windows) that:
   2. Collects image files (jpg, jpeg, png, gif, webp, avif) — case-insensitive
   3. Skips hidden files and system files (.DS_Store, Thumbs.db, etc.)
   4. Rebuilds  pic/groups.json
-  5. Updates the inline fallback JSON in index_v3.html
+  5. Updates the inline fallback JSON in index.html
      (the <script type="application/json" id="groupsFallback"> block)
 
 Usage:
@@ -120,7 +120,7 @@ def update_html_fallback(html_path: str, groups: list) -> None:
 def main():
     parser = argparse.ArgumentParser(description="Rebuild gallery JSON from pic/ subfolders.")
     parser.add_argument("--pic",  default="pic",           help="Path to the pic folder (default: ./pic)")
-    parser.add_argument("--html", default="index_v3.html", help="Path to the HTML file   (default: ./index_v3.html)")
+    parser.add_argument("--html", default="index.html", help="Path to the HTML file   (default: ./index.html)")
     args = parser.parse_args()
 
     # Resolve paths relative to this script's directory
