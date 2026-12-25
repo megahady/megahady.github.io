@@ -193,6 +193,7 @@ body.lightbox-open{overflow:hidden}
 .g-lightbox.is-open{opacity:1;visibility:visible}
 .g-lightbox figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;margin:0}
 .g-lightbox img{max-width:min(1100px,100%);max-height:calc(100vh - 175px);object-fit:contain;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.g-hint{margin:4px 0 0;font-size:14px;font-style:italic;color:var(--muted,#b8b0a0);line-height:1.45}
 .g-lightbox figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;color:var(--cream);font-size:18px;text-align:center}
 .g-lightbox-counter{color:var(--gold);font-family:'Cinzel',serif;font-size:15px;letter-spacing:.08em}
 .g-lb-btn{position:absolute;width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;background:rgba(6,14,13,.85);color:var(--gold);font-size:22px;line-height:1;cursor:pointer;transition:background .25s,color .25s}
@@ -645,6 +646,50 @@ function photoLabel(groupName, file, index) {
   pretty = pretty.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bCsu\b/g, "CSU").replace(/\bNab\b/g, "NAB");
   return group + " — " + pretty;
 }
+
+function photoHint(groupName, file) {
+  const base = String(file).split("/").pop().replace(/\.[^.]+$/, "");
+  const known = {
+    "img_1598": "At the Cleveland Clinic quantum computer.",
+    "img_1599": "At the Cleveland Clinic quantum computer.",
+    "img_0552": "AUA Conference, with the urodynamics team.",
+    "img_0570": "AUA Conference, with the urodynamics team.",
+    "img_0600": "AUA Conference, with the urodynamics team.",
+    "img_0613": "AUA Conference, with the urodynamics team.",
+    "aua_2026_poster": "Detrusor pressure estimation — AUA 2026 interactive poster.",
+    "eus_2022_poster": "Single-channel detrusor pressure estimation — EUS 2022.",
+    "ics_2026_poster": "Abdominal EMG enables single-catheter urodynamics — ICS 2026.",
+    "sufu_2026_poster": "Single-channel urodynamics — SUFU 2026 moderated poster.",
+    "img_1257": "At the NIH, Bethesda.",
+    "img_1570": "At the NIH, Bethesda.",
+    "nih_nab_lab_group": "NIH Neurorehabilitation and Biomechanics Lab group, 2022.",
+    "nih_nab_lab_trainees": "NIH NAB Lab trainees, 2022.",
+    "icorr_2023_poster": "Deep recurrent network for knee-angle estimation from EMG — ICORR 2023.",
+    "csu_fair": "Cleveland State University fair.",
+    "csu_seminar": "Seminar at Cleveland State University.",
+    "csu_faculties": "With CSU faculty colleagues.",
+    "csu_lab_group": "CSU Washkewicz lab group, 2017.",
+    "ford_aiml_2020_poster": "Neural-network MIMO engine control with Ford — AI/ML 2020.",
+    "bmes_poster": "Motorized transfemoral prosthesis — BMES 2019.",
+    "csu_research_day_2018_poster": "Mobile human gait recording system — CSU Research Day 2018.",
+    "acc1": "American Control Conference, Seattle 2017.",
+    "acc2": "American Control Conference, Seattle 2017.",
+    "acc3_khalil": "Me and Prof. Hassan Khalil, the famous Nonlinear Systems book author, Seattle 2017.",
+    "acc4": "American Control Conference, Seattle 2017.",
+    "acc5": "American Control Conference, Seattle 2017.",
+    "acc6": "American Control Conference, Seattle 2017.",
+    "acc7": "American Control Conference, Seattle 2017.",
+    "acc8": "American Control Conference, Seattle 2017.",
+    "acc9": "American Control Conference, Seattle 2017.",
+    "acc10": "American Control Conference, Seattle 2017.",
+    "london": "London, 2017.",
+    "seattle1": "Seattle, ACC 2017 trip.",
+    "chess": "A game of chess.",
+    "img_0695": "Summer fun.",
+    "img_0649": "Summer fun, 2021."
+  };
+  return known[base] || "";
+}
 function imageSrc(groupName, file) {
   const f = String(file);
   if (/^(https?:)?\/\//.test(f) || f.startsWith("data:")) return f;
@@ -671,6 +716,7 @@ async function loadGroups() {
       images: (g.images || []).map((file, i) => ({
         src: imageSrc(name, file),
         alt: photoLabel(name, file, i),
+        hint: photoHint(name, file),
         group: displayGroup(name)
       }))
     };
@@ -758,6 +804,7 @@ function renderGrid(group) {
     const content = make("div", "g-card-content");
     content.appendChild(make("span", "", photo.group));
     content.appendChild(make("h3", "", photo.alt));
+    if (photo.hint) content.appendChild(make("p", "g-hint", photo.hint));
     card.appendChild(content);
     card.addEventListener("click", () => openLightbox(i, card));
     card.addEventListener("keydown", e => {
@@ -805,7 +852,7 @@ function showLightboxPhoto(index) {
   const photo = visiblePhotos[activePhoto];
   lightboxImg.src = photo.src;
   lightboxImg.alt = photo.alt;
-  lightboxCaption.textContent = photo.alt;
+  lightboxCaption.textContent = photo.hint ? photo.alt + " \u2014 " + photo.hint : photo.alt;
   lightboxCounter.textContent = (activePhoto + 1) + " / " + visiblePhotos.length;
   lightbox.setAttribute("aria-label", "Photo viewer: " + photo.alt);
 }
